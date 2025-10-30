@@ -78,8 +78,7 @@ function App() {
       setIsLoading({ removeBg: true, generate: false, suggestPrompt: false, upscale: false });
       
       try {
-        const { base64, mimeType } = await fileToBase64(file);
-        const transparentBgBase64 = await removeBackground(base64, mimeType);
+        const transparentBgBase64 = await removeBackground(file);
         setProductImage(`data:image/png;base64,${transparentBgBase64}`);
       } catch (err: any) {
         setError(err.message || 'An unknown error occurred');
@@ -117,7 +116,7 @@ function App() {
             
             const newHistoryItem: HistoryItem = {
                 id: crypto.randomUUID(),
-                prompt: { scene: `Scene from reference: ${file.name}`, lighting: '', style: '', elements: '' },
+                prompt: { scene: `Generated from reference: ${file.name}`, lighting: 'Matched from reference', style: 'Matched from reference', elements: 'Matched from reference' },
                 mode: 'scene',
                 productImage,
                 generatedImage: resultDataUrl,

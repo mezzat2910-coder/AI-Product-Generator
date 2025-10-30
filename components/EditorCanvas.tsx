@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useEffect, MouseEvent } from 'react';
 import { AspectRatio, ProductTransform } from '../types';
-import { UploadIcon } from './icons';
+import { UploadIcon, ZoomInIcon, ZoomOutIcon } from './icons';
 
 type EditorCanvasProps = {
   productImage: string | null;
@@ -42,13 +42,17 @@ const EditorCanvas: React.FC<EditorCanvasProps> = ({ productImage, aspectRatio, 
     setIsDragging(false);
   };
 
+  const handleZoom = (amount: number) => {
+    setTransform(prev => ({
+      ...prev,
+      scale: Math.max(0.1, Math.min(3, prev.scale + amount))
+    }));
+  };
+
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     e.preventDefault();
     const scaleAmount = e.deltaY > 0 ? -0.1 : 0.1;
-    setTransform(prev => ({
-      ...prev,
-      scale: Math.max(0.1, Math.min(3, prev.scale + scaleAmount))
-    }));
+    handleZoom(scaleAmount);
   };
 
   return (
@@ -96,6 +100,24 @@ const EditorCanvas: React.FC<EditorCanvasProps> = ({ productImage, aspectRatio, 
             />
           </div>
         )}
+        <div className="absolute bottom-4 right-4 flex items-center gap-2 z-10">
+          <button 
+            onClick={() => handleZoom(-0.1)} 
+            className="p-2 rounded-full bg-black/50 text-white hover:bg-black/75 transition-colors"
+            aria-label="Zoom out"
+            title="Zoom Out"
+          >
+            <ZoomOutIcon className="w-5 h-5" />
+          </button>
+          <button 
+            onClick={() => handleZoom(0.1)} 
+            className="p-2 rounded-full bg-black/50 text-white hover:bg-black/75 transition-colors"
+            aria-label="Zoom in"
+            title="Zoom In"
+          >
+            <ZoomInIcon className="w-5 h-5" />
+          </button>
+        </div>
       </div>
     </div>
   );

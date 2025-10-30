@@ -1,4 +1,5 @@
 import { GoogleGenAI, Modality, Type } from "@google/genai";
+import imglyRemoveBackground from '@imgly/background-removal';
 import { Prompt } from '../types';
 
 const getGoogleGenAI = () => new GoogleGenAI({ apiKey: process.env.API_KEY as string });
@@ -12,32 +13,22 @@ const fileToGenerativePart = (base64Data: string, mimeType: string) => {
   };
 };
 
-export const removeBackground = async (imageBase64: string, mimeType: string): Promise<string> => {
+export const removeBackground = async (imageFile: File): Promise<string> => {
   try {
-    const ai = getGoogleGenAI();
-    const imagePart = fileToGenerativePart(imageBase64, mimeType);
-    const result = await ai.models.generateContent({
-        model: 'gemini-2.5-flash-image',
-        contents: {
-            parts: [
-                imagePart,
-                { text: 'Isolate the main product from the background. Make the background fully transparent, leaving only the product and its natural shadow. Output a PNG with a transparent background.' }
-            ]
-        },
-        config: {
-            responseModalities: [Modality.IMAGE],
-        },
+    const blob = await imglyRemoveBackground(imageFile);
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            const result = reader.result as string;
+            const data = result.split(',')[1];
+            resolve(data);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
     });
-
-    for (const part of result.candidates[0].content.parts) {
-        if (part.inlineData) {
-            return part.inlineData.data;
-        }
-    }
-    throw new Error('No image data found in response.');
   } catch (error) {
     console.error("Error removing background:", error);
-    throw new Error("Failed to remove background. Please check the API key and try again.");
+    throw new Error("Failed to remove background. The image format might not be supported or an unexpected error occurred.");
   }
 };
 
@@ -114,7 +105,7 @@ export const generateSceneFromReference = async (
             parts: [
                 productPart,
                 referencePart,
-                { text: 'Analyze the second image to understand its scene, lighting, and style. Then, place the product from the first image into that exact scene. The product should be seamlessly integrated, with realistic shadows, lighting, and perspective that match the scene from the second image. The output should be just the final composed image.' }
+                { text: 'This is an inpainting task. The second image is the reference scene, which may contain an existing product. Replace any existing product in the second image with the product from the first image. The new product should be placed in a similar position and orientation. If there is no product in the reference scene, place the new product in the most logical position. The final image should seamlessly integrate the new product, matching the lighting, shadows, perspective, and overall style of the reference scene.' }
             ]
         },
         config: {
