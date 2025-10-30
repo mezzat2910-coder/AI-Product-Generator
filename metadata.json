@@ -1,0 +1,5 @@
+{
+  "name": "AI Product Generator",
+  "description": "An AI-powered tool to transform product photos into studio-quality visuals. This privacy-focused application allows users to remove backgrounds, generate new scenes from text prompts, and apply essential edits, all locally in their browser for free.",
+  "requestFramePermissions": []
+}
